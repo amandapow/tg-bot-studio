@@ -64,6 +64,14 @@ export const MODULE_REGISTRY: readonly ModuleDefinition[] = [
     defaultConfig: { watermarkText: '', timezoneOffsetMinutes: 0 },
   },
   {
+    key: 'group-drip',
+    name: 'Group Drip Campaigns',
+    category: 'Directory & Content',
+    description:
+      'Publishes a full message sequence to several groups or channels over time, with independent per-group delivery tracking.',
+    defaultConfig: {},
+  },
+  {
     key: 'support',
     name: 'Forum Topics Support Desk',
     category: 'Communication & CRM',

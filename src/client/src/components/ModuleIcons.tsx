@@ -12,6 +12,7 @@ import ScheduleIcon from '@mui/icons-material/Schedule';
 import SupportAgentIcon from '@mui/icons-material/SupportAgent';
 import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
 import ForumIcon from '@mui/icons-material/Forum';
+import WaterDropIcon from '@mui/icons-material/WaterDrop';
 import CampaignIcon from '@mui/icons-material/Campaign';
 import GroupsIcon from '@mui/icons-material/Groups';
 import WavingHandIcon from '@mui/icons-material/WavingHand';
@@ -48,6 +49,7 @@ const MODULE_ICON_COMPONENTS: Record<string, React.ElementType> = {
   support: SupportAgentIcon,
   business: BusinessCenterIcon,
   drip: ForumIcon,
+  'group-drip': WaterDropIcon,
   broadcast: CampaignIcon,
   crm: GroupsIcon,
   welcome: WavingHandIcon,

@@ -10,6 +10,7 @@ const sections: Record<string, string[]> = {
     'flows',
     'scheduler',
     'drip',
+    'group-drip',
     'business',
     'ai-assistant',
     'inline-mode',

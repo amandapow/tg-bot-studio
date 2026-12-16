@@ -39,6 +39,7 @@ model Bot {
   miniAppOrders         MiniAppOrder[]
   settings              BotSetting[]
   users                 BotUser[]
+  groupDripCampaigns    GroupDripCampaign[]
   links                 Link[]
   broadcastReviews BroadcastReview[]
   broadcasts            Broadcast[]
@@ -690,6 +691,69 @@ model DripSubscriber {
   @@index([botId, telegramId])
   @@id([campaignId, telegramId])
   @@map("drip_subscribers")
+}
+
+/// A drip-style message sequence published to several groups/channels over time.
+/// `status` is `draft` | `active` | `paused` | `completed` | `cancelled`.
+model GroupDripCampaign {
+  id         String  @id @default(uuid())
+  botId      String  @map("bot_id")
+  name       String
+  status     String  @default("draft")
+  chatIdsJson String? @map("chat_ids_json")
+  startAt    String? @map("start_at")
+  pausedAt   String? @map("paused_at")
+  createdAt  String  @map("created_at")
+  updatedAt  String  @map("updated_at")
+
+  bot        Bot                @relation(fields: [botId], references: [id], onDelete: Cascade)
+  messages   GroupDripMessage[]
+  deliveries GroupDripDelivery[]
+
+  @@index([botId])
+  @@map("group_drip_campaigns")
+}
+
+/// One step of a group drip campaign. `delayMinutes` is cumulative from the
+/// campaign start time; `position` preserves the message order.
+model GroupDripMessage {
+  id           String  @id @default(uuid())
+  campaignId   String  @map("campaign_id")
+  position     Int
+  delayMinutes Int     @map("delay_minutes")
+  text         String
+  mediaUrl     String? @map("media_url")
+  buttonsJson  String? @map("buttons_json")
+
+  campaign   GroupDripCampaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  deliveries GroupDripDelivery[]
+
+  @@unique([campaignId, position])
+  @@map("group_drip_messages")
+}
+
+/// Per-chat delivery tracking: every (message, chat) pair is tracked
+/// independently, so one group's failure never blocks another's messages.
+/// `status` is `pending` | `sent` | `failed` | `skipped`.
+model GroupDripDelivery {
+  id         String  @id @default(uuid())
+  campaignId String  @map("campaign_id")
+  messageId  String  @map("message_id")
+  chatId     String  @map("chat_id")
+  dueAt      String  @map("due_at")
+  retryAt    String? @map("retry_at")
+  status     String  @default("pending")
+  attempts   Int     @default(0)
+  sentAt     String? @map("sent_at")
+  error      String?
+
+  campaign GroupDripCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  message  GroupDripMessage  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, messageId, chatId])
+  @@index([campaignId, status])
+  @@index([status, dueAt])
+  @@map("group_drip_deliveries")
 }
 
 model Giveaway {

@@ -38,6 +38,7 @@ const ConnectionsPage = lazy(() => import('./pages/ConnectionsPage'));
 const QuickReplyPage = lazy(() => import('./pages/QuickReplyPage'));
 const CrudPage = lazy(() => import('./components/CrudPage'));
 const BroadcastPage = lazy(() => import('./pages/modules/BroadcastPage'));
+const GroupDripPage = lazy(() => import('./pages/modules/GroupDripPage'));
 const UsersCrmPage = lazy(() => import('./pages/modules/UsersCrmPage'));
 const SupportPage = lazy(() => import('./pages/modules/SupportPage'));
 const MonetizationPage = lazy(() => import('./pages/modules/MonetizationPage'));
@@ -95,6 +96,8 @@ function ModulePageDispatcher({
       );
     case 'broadcast':
       return <BroadcastPage key={botId + moduleKey} botId={botId} module={module} />;
+    case 'group-drip':
+      return <GroupDripPage key={botId + moduleKey} botId={botId} module={module} />;
     case 'crm':
       return <UsersCrmPage key={botId + moduleKey} botId={botId} module={module} />;
     case 'support':

@@ -115,7 +115,8 @@ export type ModulePageType =
   | 'message-score'
   | 'media-library'
   | 'inline'
-  | 'flows';
+  | 'flows'
+  | 'group-drip';
 
 /**
  * Client module catalog entry.
@@ -471,6 +472,32 @@ export const MODULES: ModuleEntry[] = [
         'Users who blocked the bot are unsubscribed automatically on delivery failure.',
         'delayMinutes counts from the previous step, not from subscription.',
         'Campaigns are bot-scoped: cloning a bot copies campaign shells, not drip subscribers.',
+      ],
+    },
+  },
+  {
+    key: 'group-drip',
+    name: 'Group Drip Campaigns',
+    category: 'Directory & Content',
+    description:
+      'Publishes a full message sequence to several groups or channels over time.',
+    pageType: 'group-drip',
+    docs: {
+      overview: [
+        'Drip campaigns for groups and channels: one message sequence published to every selected chat.',
+        'Delays are cumulative minutes from the campaign start, not from the previous message.',
+        'Each (message, chat) pair is tracked independently, so one group failing never blocks the other.',
+      ],
+      setup: [
+        'Create a campaign: name, target groups/channels, and a message sequence.',
+        'Build the sequence by hand or paste a JSON array of {delayMinutes, text}.',
+        'Start immediately or pick a future start time (interpreted in the bot timezone).',
+        'Watch progress in the campaign history table and the per-message progress dialog.',
+      ],
+      troubleshooting: [
+        'A group that fails a message retries up to 5 times with backoff before being marked failed.',
+        'Pausing freezes pending messages; resuming shifts them by the paused duration.',
+        'Adding chats or messages to a paused campaign re-syncs pending deliveries without losing sent history.',
       ],
     },
   },
