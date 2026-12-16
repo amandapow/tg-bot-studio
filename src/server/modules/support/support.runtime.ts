@@ -3,6 +3,7 @@ import type { Bot } from 'grammy';
 import { BotModuleHandler, type ModuleRuntimeContext } from '../../bot-engine/bot-module-handler';
 import { ModuleHandlerRegistry } from '../../bot-engine/module-handler-registry';
 import { EngineHelpersService } from '../../bot-engine/engine-helpers.service';
+import { BotModel } from '../../bots/bot.model';
 import { SupportModel } from './support.model';
 import { SystemSettingsService } from '../../database/system-settings.service';
 
@@ -23,10 +24,22 @@ export class SupportRuntime extends BotModuleHandler {
     private readonly helpers: EngineHelpersService,
     private readonly supportModel: SupportModel,
     private readonly settings: SystemSettingsService,
+    private readonly botModel: BotModel,
     registry: ModuleHandlerRegistry,
   ) {
     super();
     registry.register(this);
+  }
+
+  /**
+   * Checks whether a module is enabled for the bot.
+   * @param {string} botId - Bot id.
+   * @param {string} moduleKey - Module key to test.
+   * @returns {Promise<boolean>} True when the module row is enabled.
+   */
+  private async moduleEnabled(botId: string, moduleKey: string): Promise<boolean> {
+    const mod = await this.botModel.getModule(botId, moduleKey);
+    return Boolean(mod?.isEnabled);
   }
 
   /**
@@ -106,13 +119,16 @@ export class SupportRuntime extends BotModuleHandler {
         });
 
         // Throttled receipt auto-reply (always responds in sandbox mode).
+        // Skipped while the AI salesperson owns DMs so Jack's reply is the
+        // only conversational answer the customer receives.
+        const aiActive = await this.moduleEnabled(ctx.botId, 'ai-assistant');
         const lastKey = `support_last_auto_${telegramId}`;
         const last = this.settings.getBotSetting(ctx.botId, lastKey);
         const expired =
           Boolean(ctx.sandbox) ||
           !last ||
           Date.now() - new Date(last).getTime() > throttleMinutes * 60_000;
-        if (expired && welcomeText.trim()) {
+        if (expired && welcomeText.trim() && !aiActive) {
           await bot.api.sendMessage(telegramId, welcomeText).catch(() => undefined);
           if (!ctx.sandbox) {
             await this.settings.setBotSetting(ctx.botId, lastKey, new Date().toISOString());

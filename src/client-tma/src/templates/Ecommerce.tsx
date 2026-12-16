@@ -167,6 +167,15 @@ export default function Ecommerce({ config }: { config: TmaAppConfig }): React.R
         { method: 'POST', body: JSON.stringify({ items }) },
       );
 
+      // Zero-total carts (service inquiries, quote requests) create an
+      // awaiting-admin order with no invoice to open.
+      if (!result.invoiceLink) {
+        haptic('medium');
+        setCart({});
+        setStatus(t('ecommerce.inquiryRecorded', 'Inquiry recorded — Jack will follow up shortly.'));
+        return;
+      }
+
       const tg = (
         window as unknown as {
           Telegram?: {

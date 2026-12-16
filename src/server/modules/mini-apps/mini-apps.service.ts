@@ -1,14 +1,16 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { MiniApp } from '@prisma/client';
 import { PrismaService } from '../../database/prisma.service';
 import { MiniAppModel } from './mini-app.model';
 import { SystemSettingsService } from '../../database/system-settings.service';
 import { BotPoolService } from '../../bot-engine/bot-pool.service';
+import { BotModel } from '../../bots/bot.model';
 import { WebhooksService } from '../webhooks/webhooks.service';
+import { AiAssistantService, type AiConfig } from '../ai-assistant/ai-assistant.service';
 import { calculatePrizeWeights, drawPrizeByRoll } from '../../common/utils/spin.util';
 import { escapeHtml } from '../../common/utils/telegram-text.util';
 import { safeJsonObjectParse } from '../../common/utils/json.util';
-import { verifyCatalogOrder } from './catalog-order.util';
+import { verifyCatalogOrder, type VerifiedCartItem } from './catalog-order.util';
 import { StudioException } from '../../common/errors/studio-error';
 
 /**
@@ -61,12 +63,18 @@ const TEMPLATE_TYPES = [
  */
 @Injectable()
 export class MiniAppsService {
+  private readonly logger = new Logger(MiniAppsService.name);
+  /** Title of the auto-generated catalogue knowledge doc (one per bot). */
+  static readonly CATALOG_DOC_TITLE = 'Business Catalog (auto)';
+
   /**
    * @param {MiniAppModel} miniAppModel - Domain model for mini apps and orders.
    * @param {PrismaService} prisma - Prisma ORM access service.
    * @param {SystemSettingsService} settings - Bot settings key-value store.
    * @param {BotPoolService} pool - Multi-bot runtime pool.
    * @param {WebhooksService} webhooks - Outgoing event dispatch.
+   * @param {BotModel} botModel - Bot/module rows (module config for AI + support).
+   * @param {AiAssistantService} ai - AI knowledge sync for catalogue grounding.
    */
   constructor(
     private readonly miniAppModel: MiniAppModel,
@@ -74,6 +82,8 @@ export class MiniAppsService {
     private readonly settings: SystemSettingsService,
     private readonly pool: BotPoolService,
     private readonly webhooks: WebhooksService,
+    private readonly botModel: BotModel,
+    private readonly ai: AiAssistantService,
   ) {}
 
   /**
@@ -127,6 +137,11 @@ export class MiniAppsService {
       themeJson: JSON.stringify(data.theme ?? {}),
     });
 
+    if (templateType === 'ecommerce') {
+      // Keep the AI salesperson grounded: mirror the catalogue into knowledge.
+      void this.syncCatalogKnowledge(botId, created.id).catch(() => undefined);
+    }
+
     return {
       ...created,
       config,
@@ -170,6 +185,12 @@ export class MiniAppsService {
       themeJson: data.theme ? JSON.stringify(data.theme) : undefined,
       isActive: data.isActive === undefined ? undefined : data.isActive ? 1 : 0,
     });
+
+    if (data.config !== undefined && updated.templateType === 'ecommerce') {
+      // Catalogue edited — re-sync the AI knowledge doc so Jack never
+      // quotes stale products, prices or promises.
+      void this.syncCatalogKnowledge(botId, updated.id).catch(() => undefined);
+    }
 
     return {
       ...updated,
@@ -472,10 +493,7 @@ export class MiniAppsService {
   private verifyCatalogOrder(
     app: { configJson: string | null },
     clientItems: Array<{ id: string; quantity: number }>,
-  ): {
-    verifiedItems: Array<{ id: string; title: string; price: number; quantity: number }>;
-    total: number;
-  } {
+  ): { verifiedItems: VerifiedCartItem[]; total: number } {
     try {
       return verifyCatalogOrder(app.configJson, clientItems);
     } catch {
@@ -521,14 +539,16 @@ export class MiniAppsService {
    * Creates a Telegram Stars invoice for a verified cart and stores the
    * order as `pending_payment`. The engine's pre-checkout handler validates
    * the payload (`order:<id>`) before Telegram collects the payment.
-   * @returns {Promise<{orderId: string, invoiceLink: string, total: number}>} Checkout payload.
+   * Zero-total carts (service inquiries, quote requests) skip the invoice and
+   * land directly with the administrator as `awaiting_admin`.
+   * @returns {Promise<{orderId: string, invoiceLink: string, total: number, status: string}>} Checkout payload.
    */
   async createStarsCheckout(
     botId: string,
     appId: string,
     telegramId: number,
     clientItems: Array<{ id: string; quantity: number }>,
-  ): Promise<{ orderId: string; invoiceLink: string; total: number }> {
+  ): Promise<{ orderId: string; invoiceLink: string; total: number; status: string }> {
     const bot = this.pool.getBot(botId);
     if (!bot) {
       throw new StudioException('BOT_NOT_RUNNING', 'Bot is not running');
@@ -538,6 +558,33 @@ export class MiniAppsService {
       throw new StudioException('MINI_APP_NOT_FOUND', 'Mini App not found or inactive');
     }
     const { verifiedItems, total } = this.verifyCatalogOrder(app, clientItems);
+
+    // Service inquiries and quote requests carry no Stars price: record the
+    // order for the administrator instead of opening an invoice.
+    if (total === 0) {
+      const inquiry = await this.miniAppModel.createOrder({
+        botId,
+        appId,
+        telegramId,
+        totalAmount: 0,
+        currency: 'XTR',
+        itemsJson: JSON.stringify(verifiedItems),
+      });
+      await this.miniAppModel.updateOrderStatus(inquiry.id, 'awaiting_admin');
+      void this.webhooks.dispatch(botId, 'service_inquiry', {
+        orderId: inquiry.id,
+        telegramId,
+        items: verifiedItems,
+      });
+      await this.notifyAdminChat(
+        botId,
+        `🧾 <b>New service inquiry</b>\n` +
+          `Customer: <code>${telegramId}</code>\n` +
+          verifiedItems.map((item) => `• ${escapeHtml(item.title)}`).join('\n') +
+          `\nStatus: awaiting your follow-up.`,
+      );
+      return { orderId: inquiry.id, invoiceLink: '', total: 0, status: 'awaiting_admin' };
+    }
 
     const order = await this.miniAppModel.createOrder({
       botId,
@@ -573,7 +620,7 @@ export class MiniAppsService {
       status: 'pending_payment',
     });
 
-    return { orderId: order.id, invoiceLink, total };
+    return { orderId: order.id, invoiceLink, total, status: 'pending_payment' };
   }
 
   /**
@@ -588,6 +635,8 @@ export class MiniAppsService {
     });
     if (!order) return;
     await this.miniAppModel.updateOrderStatus(orderId, 'paid');
+    // Audience CRM: verified payment turns the contact into a customer.
+    await this.tagCustomer(order.botId, order.telegramId);
     void this.webhooks.dispatch(order.botId, 'order_paid', {
       orderId,
       telegramId: Number(order.telegramId),
@@ -654,5 +703,167 @@ export class MiniAppsService {
    */
   listFormSubmissions(botId: string, appId: string): Array<Record<string, unknown>> {
     return this.settings.getBotJson<Array<Record<string, unknown>>>(botId, `forms_${appId}`) ?? [];
+  }
+
+  // ---------------------------------------------------------------------------
+  // Catalogue ↔ AI salesperson + CRM + admin notifications
+  // ---------------------------------------------------------------------------
+
+  /**
+   * Builds the catalogue knowledge text from an ecommerce app config. Only
+   * real config values are emitted — never invented products or promises.
+   * @param {string | null} configJson - Mini App config JSON.
+   * @returns {string} Knowledge text, empty when the catalogue is empty.
+   */
+  private buildCatalogKnowledge(configJson: string | null): string {
+    const parsed = safeJsonObjectParse<Record<string, unknown>>(configJson, {});
+    const products = Array.isArray(parsed.products) ? parsed.products : [];
+    if (products.length === 0) return '';
+    const lines: string[] = [
+      'Central business catalogue — source of truth. Never invent products,',
+      'prices, discounts, vendors or delivery promises beyond these entries:',
+      '',
+    ];
+    for (const raw of products) {
+      if (!raw || typeof raw !== 'object') continue;
+      const p = raw as Record<string, unknown>;
+      const title = String(p.title ?? p.id ?? 'Item');
+      const category = String(p.category ?? p.type ?? 'digital');
+      const price = Number(p.price) || 0;
+      const currency = String(p.currency ?? 'XTR');
+      const seller = String(p.seller ?? 'Jack');
+      const fulfillment = String(p.fulfillment ?? 'manual');
+      const bits = [
+        `${title} [${category}]`,
+        price > 0 ? `${price} ${currency}` : 'quote-based',
+        `seller: ${seller}`,
+        `fulfillment: ${fulfillment}`,
+      ];
+      if (p.available === false) bits.push('OUT OF STOCK');
+      lines.push(`- ${bits.join(' · ')}`);
+      const description = typeof p.description === 'string' ? p.description.trim() : '';
+      if (description) lines.push(`  ${description}`);
+    }
+    return lines.join('\n');
+  }
+
+  /**
+   * Upserts the per-bot "Business Catalog (auto)" knowledge doc so the AI
+   * assistant answers from real catalogue data. Best effort — catalogue saves
+   * must never fail because of AI sync.
+   * @param {string} botId - Bot id.
+   * @param {string} appId - Mini App id.
+   * @returns {Promise<void>} Resolves when synced (or skipped).
+   */
+  private async syncCatalogKnowledge(botId: string, appId: string): Promise<void> {
+    const app = await this.prisma.miniApp.findFirst({ where: { id: appId, botId } });
+    if (!app || app.templateType !== 'ecommerce') return;
+    const text = this.buildCatalogKnowledge(app.configJson);
+    if (!text) return;
+    const config = await this.aiConfigFor(botId);
+    const existing = await this.prisma.aiKnowledgeDoc.findFirst({
+      where: { botId, title: MiniAppsService.CATALOG_DOC_TITLE },
+    });
+    if (existing) {
+      await this.ai.updateDoc(
+        botId,
+        existing.id,
+        MiniAppsService.CATALOG_DOC_TITLE,
+        text,
+        'catalog:auto',
+        config,
+      );
+    } else {
+      await this.ai.addDoc(botId, MiniAppsService.CATALOG_DOC_TITLE, text, 'catalog:auto', config);
+    }
+  }
+
+  /**
+   * Reads the AI assistant module config for a bot (may be undefined).
+   * @param {string} botId - Bot id.
+   * @returns {Promise<AiConfig | undefined>} Stored AI config when present.
+   */
+  private async aiConfigFor(botId: string): Promise<AiConfig | undefined> {
+    const mod = await this.botModel.getModule(botId, 'ai-assistant');
+    if (!mod?.configJson) return undefined;
+    try {
+      return JSON.parse(mod.configJson) as AiConfig;
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Sends an HTML notice to the configured administrator chat (support desk
+   * adminChatId). Silent when no admin chat is configured or the bot is down.
+   * @param {string} botId - Bot id.
+   * @param {string} html - Message body (Telegram HTML).
+   * @returns {Promise<void>} Resolves after the attempt.
+   */
+  private async notifyAdminChat(botId: string, html: string): Promise<void> {
+    try {
+      const mod = await this.botModel.getModule(botId, 'support');
+      const cfg = mod?.configJson
+        ? (JSON.parse(mod.configJson) as { adminChatId?: number | string })
+        : {};
+      const adminChatId = Number(cfg.adminChatId ?? 0);
+      const bot = this.pool.getBot(botId);
+      if (!adminChatId || !bot) return;
+      await bot.api.sendMessage(adminChatId, html, { parse_mode: 'HTML' });
+    } catch (err) {
+      this.logger.warn(
+        `Admin notification failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
+  }
+
+  /**
+   * Ensures the buyer carries the `customer` tag in Audience CRM.
+   * @param {string} botId - Bot id.
+   * @param {bigint} telegramId - Buyer's Telegram id.
+   * @returns {Promise<void>} Resolves once tagged (or already tagged).
+   */
+  private async tagCustomer(botId: string, telegramId: bigint): Promise<void> {
+    try {
+      const now = new Date().toISOString();
+      const user = await this.prisma.botUser.findUnique({
+        where: { botId_telegramId: { botId, telegramId } },
+      });
+      let tags: string[] = [];
+      if (user?.tagsJson) {
+        try {
+          const parsed = JSON.parse(user.tagsJson);
+          if (Array.isArray(parsed)) {
+            tags = parsed.filter((tag): tag is string => typeof tag === 'string');
+          }
+        } catch {
+          tags = [];
+        }
+      }
+      if (tags.includes('customer')) return;
+      tags.push('customer');
+      const tagsJson = JSON.stringify(tags);
+      if (user) {
+        await this.prisma.botUser.update({
+          where: { botId_telegramId: { botId, telegramId } },
+          data: { tagsJson },
+        });
+      } else {
+        await this.prisma.botUser.create({
+          data: {
+            botId,
+            telegramId,
+            points: 0,
+            tagsJson,
+            firstSeenAt: now,
+            lastSeenAt: now,
+          },
+        });
+      }
+    } catch (err) {
+      this.logger.warn(
+        `Customer tagging failed for bot ${botId}: ${err instanceof Error ? err.message : String(err)}`,
+      );
+    }
   }
 }

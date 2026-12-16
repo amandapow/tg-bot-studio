@@ -47,7 +47,8 @@
         "Klick-Tracking erfordert, dass das Studio über eine öffentliche HTTPS-URL erreichbar ist.",
         "Telegram cached Inline-Tastaturen kurz; Änderungen gelten für neu gesendete Menüs.",
         "Wenn sowohl dieses Modul als auch Eigene Befehle eine /start-Antwort definieren, hat das Startmenü Vorrang.",
-        "Wenn das Menü bei einem Nutzer fehlt, prüfe, ob keine Autoresponder-Befehlsregel ebenfalls /start mit anderer Nutzlast beansprucht."
+        "Wenn das Menü bei einem Nutzer fehlt, prüfe, ob keine Autoresponder-Befehlsregel ebenfalls /start mit anderer Nutzlast beansprucht.",
+        "Aktions-Schaltflächen (Typ action) lesen den zentralen Katalog — Produkte in der E-Commerce-Mini-App anlegen, damit 🛒 Kaufen und 📩 Angebotsanfrage etwas anzeigen."
       ]
     },
     "fields": {
@@ -79,16 +80,29 @@
       },
       "type": {
         "label": "Typ",
-        "help": "Ordner = Chat-Ordner-Sharelink (t.me/addlist/...)"
+        "help": "folder = Chat-Ordner-Freigabelink (t.me/addlist/...); action = Bot-Button, gesteuert über den Aktions-Schlüssel unten"
       },
       "url": {
-        "label": "URL"
+        "label": "URL / Aktions-Schlüssel",
+        "help": "Link-Ziel oder — bei Typ action — einer von: marketplace, products, services, partner, orders, payments, promos, support, about, chat"
       },
       "description": {
         "label": "Beschreibung"
       },
       "orderIndex": {
         "label": "Reihenfolge"
+      },
+      "startMessageReturning": {
+        "label": "Willkommensnachricht für Stammkunden",
+        "help": "Wird statt der Startnachricht angezeigt, wenn die Person bereits einen CRM-Datensatz hat; leer = normale Nachricht"
+      },
+      "aboutText": {
+        "label": "Text „Über uns“",
+        "help": "Unternehmensbeschreibung der ℹ️-Schaltfläche; leer = Standardtext"
+      },
+      "promosText": {
+        "label": "Text für Angebote",
+        "help": "Aktuelle Angebote der 🎁-Schaltfläche; leer = Standardtext"
       }
     },
     "columns": {
@@ -1535,7 +1549,9 @@
     "name": "KI-Mitgliederprofile",
     "description": "Zeigt die vom Gruppenassistenten gespeicherten Informationen.",
     "docs": {
-      "overview": ["Просмотр, правка и удаление памяти AI-ассистента об участниках группы."],
+      "overview": [
+        "Просмотр, правка и удаление памяти AI-ассистента об участниках группы."
+      ],
       "setup": [
         "Включите «Помнить участников» в настройках AI-ассистента для автоматического сбора фактов."
       ],
@@ -1568,7 +1584,9 @@
     "name": "Erfolge",
     "description": "Zeigt persönliche Erfolge und Fortschritte an.",
     "docs": {
-      "overview": ["Members unlock achievements as they reach configurable thresholds."],
+      "overview": [
+        "Members unlock achievements as they reach configurable thresholds."
+      ],
       "setup": [
         "Connect a group, enable the module, and create achievements from the chat workspace."
       ],
@@ -1608,7 +1626,9 @@
       "setup": [
         "Enable the module in a group and configure gratitude phrases and the reaction emoji."
       ],
-      "troubleshooting": ["Repeated gratitude and self-awards are ignored."]
+      "troubleshooting": [
+        "Repeated gratitude and self-awards are ignored."
+      ]
     },
     "fields": {
       "reactionEmoji": {
@@ -1653,5 +1673,27 @@
       }
     },
     "searchTerms": "Soziale Bewertung"
+  },
+  "group-drip": {
+    "name": "Gruppen-Drip-Kampagnen",
+    "description": "Veröffentlicht eine komplette Nachrichtensequenz über einen Zeitraum in mehrere Gruppen oder Kanäle.",
+    "docs": {
+      "overview": [
+        "Drip-Kampagnen für Gruppen und Kanäle: eine Nachrichtensequenz, die in jeden ausgewählten Chat veröffentlicht wird.",
+        "Verzögerungen sind kumulative Minuten ab dem Kampagnenstart, nicht ab der vorherigen Nachricht.",
+        "Jedes (Nachricht, Chat)-Paar wird unabhängig verfolgt — ein Ausfall in einer Gruppe blockiert die andere nie."
+      ],
+      "setup": [
+        "Kampagne erstellen: Name, Zielgruppen/Kanäle und eine Nachrichtensequenz.",
+        "Sequenz von Hand aufbauen oder ein JSON-Array aus {delayMinutes, text} einfügen.",
+        "Sofort starten oder einen zukünftigen Startzeitpunkt wählen (in der Bot-Zeitzone).",
+        "Fortschritt in der Kampagnen-Historie und im Fortschrittsdialog je Nachricht verfolgen."
+      ],
+      "troubleshooting": [
+        "Eine Gruppe, die eine Nachricht nicht zustellt, wird bis zu 5 Mal mit Backoff wiederholt, bevor sie als fehlgeschlagen markiert wird.",
+        "Pausieren friert ausstehende Nachrichten ein; Fortsetzen verschiebt sie um die Pausendauer.",
+        "Das Hinzufügen von Chats oder Nachrichten zu einer pausierten Kampagne synchronisiert ausstehende Zustellungen neu, ohne die gesendete Historie zu verlieren."
+      ]
+    }
   }
 }

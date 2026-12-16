@@ -47,7 +47,8 @@
         "Click tracking requires the studio to be reachable on a public HTTPS URL.",
         "Telegram caches inline keyboards briefly; edits apply to newly sent menus.",
         "When both this module and Custom Commands define a /start reply, the Start Menu takes priority.",
-        "If the menu does not render for a user, check that no autoresponder command rule also claims /start with a different payload."
+        "If the menu does not render for a user, check that no autoresponder command rule also claims /start with a different payload.",
+        "Action buttons (type action) read the central catalogue — add products to the ecommerce Mini App so 🛒 Buy and 📩 Request quote have something to show."
       ]
     },
     "fields": {
@@ -79,16 +80,29 @@
       },
       "type": {
         "label": "Type",
-        "help": "folder = chat folder (t.me/addlist/...) share link"
+        "help": "folder = chat folder (t.me/addlist/...) share link; action = in-bot button driven by the action key below"
       },
       "url": {
-        "label": "URL"
+        "label": "URL / action key",
+        "help": "Link destination, or — for type action — one of: marketplace, products, services, partner, orders, payments, promos, support, about, chat"
       },
       "description": {
         "label": "Description"
       },
       "orderIndex": {
         "label": "Order"
+      },
+      "startMessageReturning": {
+        "label": "Returning-customer start message",
+        "help": "Shown instead of the start message when the user already has a CRM record; falls back to the normal message when empty"
+      },
+      "aboutText": {
+        "label": "About Us text",
+        "help": "Business blurb shown by the ℹ️ About Us button; falls back to a default when empty"
+      },
+      "promosText": {
+        "label": "Promotions & Offers text",
+        "help": "Current offers shown by the 🎁 button; falls back to a default when empty"
       }
     },
     "columns": {
@@ -1557,7 +1571,9 @@
     "name": "AI member profiles",
     "description": "Review information remembered by the group AI assistant.",
     "docs": {
-      "overview": ["Review, edit and remove facts the AI assistant remembers about group members."],
+      "overview": [
+        "Review, edit and remove facts the AI assistant remembers about group members."
+      ],
       "setup": [
         "Enable member memory in AI Assistant settings to collect member facts automatically."
       ],
@@ -1590,7 +1606,9 @@
     "name": "Achievements",
     "description": "Give members a personal collection of achievements and show progress.",
     "docs": {
-      "overview": ["Members unlock achievements as they reach configurable thresholds."],
+      "overview": [
+        "Members unlock achievements as they reach configurable thresholds."
+      ],
       "setup": [
         "Connect a group, enable the module, and create achievements from the chat workspace."
       ],
@@ -1630,7 +1648,9 @@
       "setup": [
         "Enable the module in a group and configure gratitude phrases and the reaction emoji."
       ],
-      "troubleshooting": ["Repeated gratitude and self-awards are ignored."]
+      "troubleshooting": [
+        "Repeated gratitude and self-awards are ignored."
+      ]
     },
     "fields": {
       "reactionEmoji": {

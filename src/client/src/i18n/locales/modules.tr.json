@@ -56,16 +56,29 @@
       },
       "type": {
         "label": "Tür",
-        "help": "folder = sohbet klasörü (t.me/addlist/...) paylaşım bağlantısı"
+        "help": "folder = sohbet klasörü (t.me/addlist/...) paylaşım bağlantısı; action = aşağıdaki eylem anahtarıyla yönetilen bot düğmesi"
       },
       "url": {
-        "label": "URL"
+        "label": "URL / eylem anahtarı",
+        "help": "Bağlantı hedefi veya — action türü için — şunlardan biri: marketplace, products, services, partner, orders, payments, promos, support, about, chat"
       },
       "description": {
         "label": "Açıklama"
       },
       "orderIndex": {
         "label": "Sıra"
+      },
+      "startMessageReturning": {
+        "label": "Mevcut müşteri karşılama mesajı",
+        "help": "Kullanıcının CRM kaydı varsa başlangıç mesajı yerine gösterilir; boşsa normal mesaj kullanılır"
+      },
+      "aboutText": {
+        "label": "Hakkımızda metni",
+        "help": "ℹ️ düğmesinin gösterdiği işletme tanıtımı; boşsa varsayılan metin"
+      },
+      "promosText": {
+        "label": "Promosyon & Teklifler metni",
+        "help": "🎁 düğmesinin gösterdiği güncel teklifler; boşsa varsayılan metin"
       }
     },
     "columns": {
@@ -96,7 +109,8 @@
         "Tıklamalar sayılmıyorsa stüdyonun HTTPS adresini başka bir cihazdan açmayı dene.",
         "Değişikliği görmek için bota yeniden /start gönder. Daha önce gönderilmiş menüde eski düğmeler kalabilir.",
         "Menü açıkken /start için ayrı bir otomatik karşılama yanıtı gönderilmez.",
-        "Beklediğin menü açılmıyorsa /start ile çalışan diğer kuralları kontrol et."
+        "Beklediğin menü açılmıyorsa /start ile çalışan diğer kuralları kontrol et.",
+        "Eylem düğmeleri (action türü) merkezi kataloğu okur — 🛒 Satın Al ve 📩 Teklif İste gösterecek şeyler için e-ticaret Mini App'e ürün ekleyin."
       ]
     },
     "searchTerms": "Başlangıç Menüsü karşılama menüsü başlangıç düğmeleri"
@@ -1535,7 +1549,9 @@
     "name": "Hatırlanan üye bilgileri",
     "description": "Yapay zekânın grup üyeleri hakkında sakladığı bilgileri incele.",
     "docs": {
-      "overview": ["Просмотр, правка и удаление памяти AI-ассистента об участниках группы."],
+      "overview": [
+        "Просмотр, правка и удаление памяти AI-ассистента об участниках группы."
+      ],
       "setup": [
         "Включите «Помнить участников» в настройках AI-ассистента для автоматического сбора фактов."
       ],
@@ -1568,7 +1584,9 @@
     "name": "Üye başarıları",
     "description": "Üyelerin kazandığı başarıları ve ilerlemelerini göster.",
     "docs": {
-      "overview": ["Members unlock achievements as they reach configurable thresholds."],
+      "overview": [
+        "Members unlock achievements as they reach configurable thresholds."
+      ],
       "setup": [
         "Grubu seçip sohbet ayarlarında ilk başarıyı oluştur. Örneğin ilk hedefine ulaşan üyeye kutlama mesajı gösterebilirsin."
       ],
@@ -1608,7 +1626,9 @@
       "setup": [
         "Grubu seç. Örneğin Ece, Ali’nin mesajına “teşekkürler” diye yanıt verdiğinde Ali puan kazanabilir."
       ],
-      "troubleshooting": ["Repeated gratitude and self-awards are ignored."]
+      "troubleshooting": [
+        "Repeated gratitude and self-awards are ignored."
+      ]
     },
     "fields": {
       "reactionEmoji": {
@@ -1653,5 +1673,27 @@
       }
     },
     "searchTerms": "Sosyal puan sosyal puan"
+  },
+  "group-drip": {
+    "name": "Grup Drip Kampanyaları",
+    "description": "Bir mesaj dizisini zamanla birden çok gruba veya kanala yayınlar.",
+    "docs": {
+      "overview": [
+        "Gruplar ve kanallar için drip kampanyaları: seçilen her sohbete yayınlanan tek bir mesaj dizisi.",
+        "Gecikmeler, önceki mesajdan değil kampanya başlangıcından itibaren kümülatif dakikalardır.",
+        "Her (mesaj, sohbet) çifti bağımsız izlenir — bir gruptaki hata diğerini hiç engellemez."
+      ],
+      "setup": [
+        "Kampanya oluşturun: ad, hedef gruplar/kanallar ve bir mesaj dizisi.",
+        "Diziyi elle kurun veya {delayMinutes, text} JSON dizisini yapıştırın.",
+        "Hemen başlatın veya ileri bir başlangıç saati seçin (bot saat dilimine göre).",
+        "İlerlemeyi kampanya geçmişi tablosunda ve mesaj başına ilerleme dialogunda izleyin."
+      ],
+      "troubleshooting": [
+        "Bir mesajı teslim edemeyen grup, hata olarak işaretlenmeden önce bekleme aralıklarla en fazla 5 kez yeniden denenir.",
+        "Duraklatma bekleyen mesajları dondurur; devam ettirme onları duraklama süresi kadar kaydırır.",
+        "Duraklatılmış bir kampanyaya sohbet veya mesaj eklemek, gönderilen geçmişi kaybetmeden bekleyen teslimatları yeniden eşitler."
+      ]
+    }
   }
 }

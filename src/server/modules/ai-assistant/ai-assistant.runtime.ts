@@ -80,8 +80,14 @@ export class AiAssistantRuntime extends BotModuleHandler {
         if (update.msg.text.startsWith('/')) return;
         if (!update.from) return;
 
-        // The support desk owns private conversations when active.
-        if (await this.moduleEnabled(ctx.botId, 'support')) return;
+        // The support desk owns private conversations when active — unless
+        // Jack (AI) is configured as the DM responder with a provider key.
+        if (
+          (await this.moduleEnabled(ctx.botId, 'support')) &&
+          !this.service.isConfigured(config)
+        ) {
+          return;
+        }
         // Autoresponder keyword rules take precedence.
         if (await this.matchedAutoresponder(ctx.botId, update.msg.text)) return;
 
@@ -100,7 +106,12 @@ export class AiAssistantRuntime extends BotModuleHandler {
       try {
         if (update.chat?.type !== 'private') return;
         if (!update.from) return;
-        if (await this.moduleEnabled(ctx.botId, 'support')) return;
+        if (
+          (await this.moduleEnabled(ctx.botId, 'support')) &&
+          !this.service.isConfigured(config)
+        ) {
+          return;
+        }
 
         const file = await update.getFile();
         if (!file.file_path || !this.service.isConfigured(config)) return;

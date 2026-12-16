@@ -49,7 +49,9 @@ describe('bot export/import round-trip', () => {
     prisma = new PrismaService();
     await prisma.$connect();
     // Apply the versioned migrations to the scratch database.
-    execSync('bunx prisma migrate deploy', {
+    // `bun x` rather than `bunx`: Windows installs ship only the bun.exe shim,
+    // so the standalone `bunx` command is not always on PATH.
+    execSync('bun x prisma migrate deploy', {
       cwd: resolve(__dirname, '../../..'),
       env: { ...process.env, DATABASE_URL: `file:${dbPath.replace(/\\/g, '/')}` },
       stdio: 'ignore',

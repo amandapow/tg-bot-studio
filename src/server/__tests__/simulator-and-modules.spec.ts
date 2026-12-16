@@ -232,6 +232,15 @@ describe('ChatSettingsService & SimulatorService module execution', () => {
         list: async () => [],
       } as never,
       registry,
+      {
+        botUser: { findUnique: async () => null },
+        supportMessage: { create: async () => undefined },
+        miniAppOrder: { findMany: async () => [] },
+        botModule: { findUnique: async () => null },
+      } as never,
+      {
+        list: async () => [],
+      } as never,
     );
     new SupportRuntime(
       helpers as never,
@@ -250,6 +259,7 @@ describe('ChatSettingsService & SimulatorService module execution', () => {
         getBotSetting: () => null,
         setBotSetting: async () => undefined,
       } as never,
+      { getModule: async () => null } as never,
       registry,
     );
     new RulesRuntime(adminGate, i18n, chatSettings, adminLog as never, registry);
