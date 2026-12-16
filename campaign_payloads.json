@@ -1,0 +1,502 @@
+{
+ "c1": {
+  "name": "Portfolio Showcase - 20 Minute Live Test",
+  "targetChatIds": [
+   "-1003291576127",
+   "-1003729029023"
+  ],
+  "messages": [
+   {
+    "delayMinutes": 0,
+    "text": "🚀 Quick honest intro — I build working software: Telegram bots, dashboards, automations, integrations. Fun fact: this 20-message showcase is itself automated — scheduled, tracked, and delivered by a system I built. 20 messages, one minute apart. Let's go."
+   },
+   {
+    "delayMinutes": 1,
+    "text": "🤖 Telegram bot development is my home turf. I built TG Bot Studio — a platform where one dashboard runs multiple bots, each with its own modules, schedules, and delivery tracking. Not a script; a platform."
+   },
+   {
+    "delayMinutes": 2,
+    "text": "🛒 Shop bots: ByteVault is my crypto Telegram store — 8 product categories, buy flows, order history, admin inventory, six languages. A real store that lives inside a chat window."
+   },
+   {
+    "delayMinutes": 3,
+    "text": "🧾 Checkout workflows matter more than the pretty parts. Cart → order → delivery → history, with statuses and timestamps. 'Where is my order?' should be a query, never a support ticket."
+   },
+   {
+    "delayMinutes": 4,
+    "text": "📊 Admin dashboards: React + MUI panels that make operations visible. Campaign progress matrices, shop admins, control rooms. If a human has to check on it daily, it needs a dashboard."
+   },
+   {
+    "delayMinutes": 5,
+    "text": "👥 Group and channel automation — this campaign right now is posting to two groups simultaneously, each delivery tracked independently. One group failing never blocks the other. (I test that on purpose.)"
+   },
+   {
+    "delayMinutes": 6,
+    "text": "⏰ Drip campaigns: sequences with cumulative delays — minute 0, hour 1, day 3. Set the schedule once, let the bot keep the rhythm. The 10-day campaign coming next is built on this."
+   },
+   {
+    "delayMinutes": 7,
+    "text": "💬 Autoresponders and welcome flows: new members get greeted, active members get nurtured, silent ones get asked about. Community management without the 2 AM phone calls."
+   },
+   {
+    "delayMinutes": 8,
+    "text": "🌐 Web apps: Next.js client sites, React portals, landing pages — deployed, fast, maintainable. I've shipped storefronts and marketing sites for Nairobi businesses that run today."
+   },
+   {
+    "delayMinutes": 9,
+    "text": "🔌 API integrations: M-Pesa STK push, Twilio OTP, MT5 market feeds, prediction markets, Cloudflare everything. Most real problems are three apps that refuse to talk. I make them talk."
+   },
+   {
+    "delayMinutes": 10,
+    "text": "🗄️ Database-heavy work: a 700GB MySQL table with sub-second search probes. Schema design, indexes, query plans — the layer everyone ignores until it's the reason things are fast."
+   },
+   {
+    "delayMinutes": 11,
+    "text": "💳 Payments: crypto rails in the shop bot, M-Pesa STK in a payout SaaS. Different rails, same standard: checkout that closes itself and reconciles afterwards."
+   },
+   {
+    "delayMinutes": 12,
+    "text": "☁️ Cloud deployment: Cloudflare Pages/D1/Workers, VPS setups, tunnels, restart-safe processes. Shipped means running — not zipped, not 'works on my machine'."
+   },
+   {
+    "delayMinutes": 13,
+    "text": "⚙️ Automation tools: CredSweep (a credential sweep control room with proxy pools and live feeds) and TikTok Ban Hammer (a Playwright pressure-campaign tool). Tools I built because a job kept repeating."
+   },
+   {
+    "delayMinutes": 14,
+    "text": "🧩 Browser extensions: Persona Kit (Argus Veripass + partner extension) and Login Validator — a Chrome MV3 extension that QA-tests auth flows against CSV/JSON/TXT fixtures."
+   },
+   {
+    "delayMinutes": 15,
+    "text": "🖥️ Desktop apps: ProctorDown — a Windows tool that bypasses proctored-exam friction, built with Tauri-style packaging and a conversion-first mindset. Proof I ship beyond the browser."
+   },
+   {
+    "delayMinutes": 16,
+    "text": "🕵️ Scraping and data ops: leak radar, credential-stuffing runs, hourly Polymarket scans. Raw messy inputs in; clean sorted lists out."
+   },
+   {
+    "delayMinutes": 17,
+    "text": "🏢 For businesses: custom dashboards, workflow automation, system integrations, data pipelines. The pitch is short — describe the annoying repetitive part of your week and I'll tell you if software can eat it."
+   },
+   {
+    "delayMinutes": 18,
+    "text": "🎯 For creators and communities: bots that grow and retain — welcome flows, drip content, scheduled posts, payout reminders, outreach automation. Rhythm without the remembering."
+   },
+   {
+    "delayMinutes": 19,
+    "text": "📬 That's the tour — 20 messages, all automated. Completed projects, live tools, and honest prototypes, all distinguishable. Got an idea? Drop it in the group. I'll tell you if I can build it — and then I'll build it. 🚀"
+   }
+  ],
+  "startNow": true
+ },
+ "c2": {
+  "name": "10-Day Portfolio & Automation Showcase",
+  "targetChatIds": [
+   "-1003291576127",
+   "-1003729029023"
+  ],
+  "messages": [
+   {
+    "delayMinutes": 598,
+    "text": "👋 Day 1 of 10 — and yes, this whole thing is automation. Every message here is scheduled, tracked, and delivered by a system I built. I build working software: bots, dashboards, automations, integrations. Over the next 10 days I'll show you how."
+   },
+   {
+    "delayMinutes": 718,
+    "text": "🧠 What I actually do: take a messy problem — manual work, scattered data, a process nobody enjoys — and turn it into software that runs itself. That's the whole job description."
+   },
+   {
+    "delayMinutes": 838,
+    "text": "🛠️ My toolkit: TypeScript/Bun backends, React dashboards, Python bots, Next.js sites, MySQL/SQLite/D1 databases, Cloudflare + VPS deployments. Not a list for show — every tool here ships real projects."
+   },
+   {
+    "delayMinutes": 978,
+    "text": "✅ Completed vs 🔨 in progress: I only claim what's shipped. ByteVault and TG Bot Studio are live. CredSweep and ProctorDown are working tools. Some things are prototypes, and I'll tell you which."
+   },
+   {
+    "delayMinutes": 1118,
+    "text": "🧩 How I work: understand the problem → build the smallest working version → test it against reality → ship it → keep it running. No slides, no vaporware."
+   },
+   {
+    "delayMinutes": 1238,
+    "text": "💡 Problems I get called in for: 'we do this manually every day' → automation. 'We can't see what's happening' → dashboard. 'These systems don't talk' → integration."
+   },
+   {
+    "delayMinutes": 1298,
+    "text": "🤝 I work with businesses, creators, and communities. Big or small, the pattern repeats: find the repetitive part, make it software, measure the result."
+   },
+   {
+    "delayMinutes": 1358,
+    "text": "📈 Why Telegram? It's where much of my work lives — groups, channels, bots, payments. But I build for whatever platform a client needs."
+   },
+   {
+    "delayMinutes": 1418,
+    "text": "🔍 Everything I'll show you this week is real: repos, live bots, deployed sites, running dashboards. If it can't be demoed, it doesn't appear."
+   },
+   {
+    "delayMinutes": 1478,
+    "text": "🌙 Day 1 done. Tomorrow: Telegram bots — the very thing that builds this campaign. Set a reminder. ⏰"
+   },
+   {
+    "delayMinutes": 2038,
+    "text": "🤖 Day 2 — Telegram bots. I build them end to end: commands, menus, keyboards, payments, admin panels, delivery tracking."
+   },
+   {
+    "delayMinutes": 2158,
+    "text": "⌨️ Interactive menus and keyboard flows: buyers tap through categories, filters, and checkout — no typing, no friction. That's how a shop bot should feel."
+   },
+   {
+    "delayMinutes": 2278,
+    "text": "🏗️ TG Bot Studio: a platform I built where one dashboard manages multiple bots — each with its own modules, schedules, and data. This campaign runs on it."
+   },
+   {
+    "delayMinutes": 2418,
+    "text": "🛒 ByteVault: my crypto Telegram store — product catalog, categories, buy flows, order history, admin inventory. A real shop that lives inside a chat."
+   },
+   {
+    "delayMinutes": 2558,
+    "text": "🔐 OTP bots: verification calls, codes that expire gracefully, retry flows. Unsexy plumbing — the kind users only notice when it breaks."
+   },
+   {
+    "delayMinutes": 2678,
+    "text": "👋 Welcome flows, autoresponders, drip sequences: new members get onboarded automatically, active ones get nurtured. Community admin on autopilot."
+   },
+   {
+    "delayMinutes": 2738,
+    "text": "📬 Modules per bot: scheduler, drip campaigns, welcome messages, responder. Toggle them on/off per bot — no code changes per client."
+   },
+   {
+    "delayMinutes": 2798,
+    "text": "👥 Group bots: per-chat delivery tracking, per-chat failure handling, so one bad group never blocks the others. Ask me how I know."
+   },
+   {
+    "delayMinutes": 2858,
+    "text": "🌐 Mini apps and webviews: bots that open real interfaces — stores, dashboards, forms — when a keyboard isn't enough."
+   },
+   {
+    "delayMinutes": 2918,
+    "text": "🌙 That's day 2: from single bot scripts to a whole bot platform. Tomorrow: shops and business automation. 🛍️"
+   },
+   {
+    "delayMinutes": 3478,
+    "text": "🛍️ Day 3 — marketplaces. A shop isn't 'add to cart': it's catalog, pricing, delivery, orders, refunds, inventory. That's the actual job."
+   },
+   {
+    "delayMinutes": 3598,
+    "text": "📦 Digital delivery: licenses, files, access codes — delivered instantly. The customer pays, the bot hands over, nobody waits for a human."
+   },
+   {
+    "delayMinutes": 3718,
+    "text": "🧾 Order workflows: every order tracked with status, timestamps, and history. 'Where's my order?' becomes a query, not a support ticket."
+   },
+   {
+    "delayMinutes": 3858,
+    "text": "🏷️ Catalog management: categories, prices, stock — editable from an admin panel or a seed script. Re-running the seed never duplicates products. (Lesson learned the hard way.)"
+   },
+   {
+    "delayMinutes": 3998,
+    "text": "🌍 Multi-language stores: six locales in ByteVault. One catalog, many languages — automatic localization for a global audience."
+   },
+   {
+    "delayMinutes": 4118,
+    "text": "🔁 Automation workflows: restock alerts, order confirmations, follow-ups — scheduled and event-driven. The business runs while you sleep."
+   },
+   {
+    "delayMinutes": 4178,
+    "text": "🧮 Handling money: crypto payments in the shop bot, M-Pesa STK push in a payout SaaS. Different rails, same principle: checkout that closes itself."
+   },
+   {
+    "delayMinutes": 4238,
+    "text": "📊 Inventory and reporting: what sold, what's pending, what failed. Dashboards turn raw rows into decisions."
+   },
+   {
+    "delayMinutes": 4298,
+    "text": "🤝 Client pattern: 'sell your product in Telegram' → one storefront, multiple surfaces, one shared backend."
+   },
+   {
+    "delayMinutes": 4358,
+    "text": "🌙 Day 3 done — the business side of software. Tomorrow: web applications. 💻"
+   },
+   {
+    "delayMinutes": 4918,
+    "text": "💻 Day 4 — web apps. Dashboards, portals, client sites: the interfaces behind every bot and automation I build."
+   },
+   {
+    "delayMinutes": 5038,
+    "text": "📊 Dashboard design: tables that load fast, filters that actually filter, actions where your cursor already is. Boring? No — respectful of the user's time."
+   },
+   {
+    "delayMinutes": 5158,
+    "text": "⚛️ React + MUI in production: the admin panels you see screenshots from are the same design system clients get. Consistent, accessible, responsive."
+   },
+   {
+    "delayMinutes": 5298,
+    "text": "🔐 Auth done right: sessions, roles, protected routes — the unglamorous parts that make a panel trustworthy."
+   },
+   {
+    "delayMinutes": 5438,
+    "text": "🗃️ Database-driven apps: schema first, UI second. When the data model is right, features fall into place."
+   },
+   {
+    "delayMinutes": 5558,
+    "text": "🚀 Next.js for client sites: fast, SEO-friendly, deployable anywhere. Storefronts and marketing pages shipped live for Nairobi businesses."
+   },
+   {
+    "delayMinutes": 5618,
+    "text": "📱 Responsive by default: the admin panel I manage campaigns from works on a phone. Not an afterthought — a requirement."
+   },
+   {
+    "delayMinutes": 5678,
+    "text": "🔎 Search that returns: sub-second queries over big tables. Indexes, query plans, and patience — the difference between 'usable' and 'loved'."
+   },
+   {
+    "delayMinutes": 5738,
+    "text": "🧪 Testing against reality: type-checks, lints, live delivery probes, restart tests. If it doesn't survive a bot restart, it doesn't ship."
+   },
+   {
+    "delayMinutes": 5798,
+    "text": "🌙 Day 4: interfaces. Tomorrow: APIs and integrations — where systems learn to talk. 🔌"
+   },
+   {
+    "delayMinutes": 6358,
+    "text": "🔌 Day 5 — integrations. Most real problems aren't one app; they're three apps that refuse to talk. Connecting them is the job."
+   },
+   {
+    "delayMinutes": 6478,
+    "text": "📡 REST APIs and webhooks: the backbone. Clean contracts, documented endpoints, error codes that mean something."
+   },
+   {
+    "delayMinutes": 6598,
+    "text": "💚 M-Pesa STK push: payment requests that land on the phone as a prompt. Payout flows built on top — retries, confirmations, reconciliation."
+   },
+   {
+    "delayMinutes": 6738,
+    "text": "📞 Twilio OTP: verification calls and codes wired into bots and flows. Telecom plumbing that just works."
+   },
+   {
+    "delayMinutes": 6878,
+    "text": "📈 Market data: live feeds from trading platforms (MT5), price scrapers, prediction-market scans. Data in → decisions out."
+   },
+   {
+    "delayMinutes": 6998,
+    "text": "🔄 Glue work: connecting a shop to a spreadsheet, a bot to a database, a dashboard to a third-party API. Invisible when done well."
+   },
+   {
+    "delayMinutes": 7058,
+    "text": "🛡️ Failure handling: timeouts, retries with backoff, honest error surfacing. Integrations fail at 3 AM; the code should cope so you don't."
+   },
+   {
+    "delayMinutes": 7118,
+    "text": "📚 Documentation as a feature: endpoints, env vars, runbooks. The next developer — maybe future me — says thanks."
+   },
+   {
+    "delayMinutes": 7178,
+    "text": "🧩 External services wired up: Cloudflare, Telegram, payment providers, scraping targets, email, auth."
+   },
+   {
+    "delayMinutes": 7238,
+    "text": "🌙 Day 5: nothing stands alone anymore. Tomorrow: admin dashboards and management tools. 📊"
+   },
+   {
+    "delayMinutes": 7798,
+    "text": "📊 Day 6 — the tools that run the business. Every bot and store I build comes with a panel for the humans."
+   },
+   {
+    "delayMinutes": 7918,
+    "text": "👥 Manage customers, products, and transactions from one place — no SQL required, no support ticket per rename."
+   },
+   {
+    "delayMinutes": 8038,
+    "text": "⏱️ Live tracking: delivery matrices, retry counts, failure reasons. 'Is it working?' answered by looking, not asking."
+   },
+   {
+    "delayMinutes": 8178,
+    "text": "🎛️ Controls that matter: pause, resume, edit-before-send, cancel. Operators get levers, not just views."
+   },
+   {
+    "delayMinutes": 8318,
+    "text": "🧭 Row-level actions: every campaign row carries an actions menu — edit, delete, progress. Small thing, big daily difference."
+   },
+   {
+    "delayMinutes": 8438,
+    "text": "🔒 Access and keys: admin panels protected, secrets kept out of the UI, tokens never printed. Boring security wins."
+   },
+   {
+    "delayMinutes": 8498,
+    "text": "♻️ Restart-safe: scheduled work survives bot restarts. Pending deliveries resume exactly where they stopped. No lost messages, no duplicates."
+   },
+   {
+    "delayMinutes": 8558,
+    "text": "📉 Honest failure display: failed rows show errors instead of hiding them. Investigate, don't sweep under the rug."
+   },
+   {
+    "delayMinutes": 8618,
+    "text": "🏗️ Panels I've built: campaign managers, shop admins, credential control rooms, data-vault browsers."
+   },
+   {
+    "delayMinutes": 8678,
+    "text": "🌙 Day 6: command centers. Tomorrow: scheduling and communication automation — my favorite. ⏰"
+   },
+   {
+    "delayMinutes": 9238,
+    "text": "⏰ Day 7 — scheduling. The feature you're using right now: this 10-day campaign is one schedule definition, dispatched minute by minute."
+   },
+   {
+    "delayMinutes": 9358,
+    "text": "📅 Drip campaigns: sequences with cumulative delays — minute 0, hour 24, day 3. Set the schedule once, let the bot keep the rhythm."
+   },
+   {
+    "delayMinutes": 9478,
+    "text": "✉️ Scheduled posts: single channel posts with buttons, queued and fired on time. The workhorse of every community."
+   },
+   {
+    "delayMinutes": 9618,
+    "text": "💬 Autoresponders and welcome flows: first-touch automation that makes new members feel handled."
+   },
+   {
+    "delayMinutes": 9758,
+    "text": "🌍 Timezone-aware: this bot runs on Africa/Nairobi. 7 AM posts land at 7 AM Nairobi time, not server time. Small detail, big trust."
+   },
+   {
+    "delayMinutes": 9878,
+    "text": "👥 Per-group delivery: every group gets the full sequence, tracked independently. One failure never blocks the others."
+   },
+   {
+    "delayMinutes": 9938,
+    "text": "✏️ Edit-before-send: fix a message while the campaign is paused and the corrected version goes out. Automation with an escape hatch."
+   },
+   {
+    "delayMinutes": 9998,
+    "text": "🔁 Retries with backoff: transient Telegram hiccups resolve themselves; genuine failures surface with reasons."
+   },
+   {
+    "delayMinutes": 10058,
+    "text": "🧠 Why it matters: consistency. Communities grow on rhythm — scheduled communication is how you keep rhythm without remembering."
+   },
+   {
+    "delayMinutes": 10118,
+    "text": "🌙 Day 7 done. Tomorrow: the real project showcase — the receipts. 🧾"
+   },
+   {
+    "delayMinutes": 10678,
+    "text": "🧾 Day 8 — receipts. Ten real projects, what they do, and the problem each one solves."
+   },
+   {
+    "delayMinutes": 10798,
+    "text": "🏗️ TG Bot Studio — the multi-bot Telegram platform: dashboard, drip campaigns, scheduler, responder. The engine behind everything below."
+   },
+   {
+    "delayMinutes": 10918,
+    "text": "🛒 ByteVault — the crypto Telegram store: catalog, buy flows, orders, admin, six languages. A shop that never closes."
+   },
+   {
+    "delayMinutes": 11058,
+    "text": "🧹 CredSweep — credential sweep control room: proxy pool, live feed, resume. Turns a scary file into a sorted list."
+   },
+   {
+    "delayMinutes": 11198,
+    "text": "🪑 ProctorDown — the Windows desktop tool that removes proctored-exam friction. Built because a real problem annoyed me enough."
+   },
+   {
+    "delayMinutes": 11318,
+    "text": "🎭 Persona Kit — Argus Veripass + partner extension: browser-side verification capture with fullz-style fixtures."
+   },
+   {
+    "delayMinutes": 11378,
+    "text": "🔨 TikTok Ban Hammer — a Playwright pressure-campaign tool. Automation with a point of view."
+   },
+   {
+    "delayMinutes": 11438,
+    "text": "✅ Login Validator — Chrome MV3 extension that QA-tests auth flows against CSV/JSON/TXT fixtures."
+   },
+   {
+    "delayMinutes": 11498,
+    "text": "🗄️ Argus Data Vault — MySQL app over a 700GB table with sub-second probes. Plus client sites: megapay, highpesa, rushwinfx, tradevix."
+   },
+   {
+    "delayMinutes": 11558,
+    "text": "🌙 Day 8: every line above is running or shipping. Tomorrow: what this means for you. 🤝"
+   },
+   {
+    "delayMinutes": 12118,
+    "text": "🤝 Day 9 — the practical part. What can you actually ask me to build?"
+   },
+   {
+    "delayMinutes": 12238,
+    "text": "🤖 Bots: shop bots, community bots, utility bots, multi-surface storefronts. From single script to platform."
+   },
+   {
+    "delayMinutes": 12358,
+    "text": "📊 Dashboards and admin panels: see your data, control your operations, skip the spreadsheets."
+   },
+   {
+    "delayMinutes": 12498,
+    "text": "⚙️ Automations: kill the daily manual task — reports, syncs, scrapers, notifications, pipelines."
+   },
+   {
+    "delayMinutes": 12638,
+    "text": "🔌 Integrations: make your existing tools talk — payments, telecom, market data, email, auth."
+   },
+   {
+    "delayMinutes": 12758,
+    "text": "🌐 Web: client sites, portals, landing pages — deployed, fast, maintainable."
+   },
+   {
+    "delayMinutes": 12818,
+    "text": "🗄️ Data work: cleaning, migrations, indexing, search over big tables. If it's messy, I like it."
+   },
+   {
+    "delayMinutes": 12878,
+    "text": "☁️ Deployment and ops: Cloudflare, VPS, tunnels, monitoring. Shipped means running, not zipped."
+   },
+   {
+    "delayMinutes": 12938,
+    "text": "💬 How to start: don't brief me with specs. Describe the annoying part of your week. I'll tell you if software can eat it — and how fast."
+   },
+   {
+    "delayMinutes": 12998,
+    "text": "🌙 Day 9 done. Tomorrow: the recap and the actual invitation. See you there. 📬"
+   },
+   {
+    "delayMinutes": 13558,
+    "text": "📬 Day 10 — the finale. Ten days of what I build. Quick recap, then the ask."
+   },
+   {
+    "delayMinutes": 13678,
+    "text": "🤖 Bots: the ByteVault shop, the TG Bot Studio platform, OTP and welcome flows."
+   },
+   {
+    "delayMinutes": 13798,
+    "text": "📊 Panels: campaign managers, shop admins, control rooms — with real controls, not just views."
+   },
+   {
+    "delayMinutes": 13938,
+    "text": "⚙️ Automations: drip campaigns (this one!), schedulers, retries, restart-safe delivery."
+   },
+   {
+    "delayMinutes": 14078,
+    "text": "🔌 Integrations: M-Pesa, Twilio, MT5, Cloudflare, plus the glue between them."
+   },
+   {
+    "delayMinutes": 14198,
+    "text": "🌐 Web: Next.js client sites, React admin panels, database-backed apps."
+   },
+   {
+    "delayMinutes": 14258,
+    "text": "🧰 Plus: desktop tools (ProctorDown), extensions (Persona Kit, Login Validator), scrapers and data ops."
+   },
+   {
+    "delayMinutes": 14318,
+    "text": "🎯 The offer: bring me one annoying, repetitive, invisible problem. I'll prototype the fix, test it against reality, and ship it."
+   },
+   {
+    "delayMinutes": 14378,
+    "text": "💬 No pressure pitch: describe your workflow in three sentences. If it can be software, I'll show you what version one looks like."
+   },
+   {
+    "delayMinutes": 14438,
+    "text": "🙏 Thanks for reading for 10 days — this campaign delivered 100 messages to your groups automatically, on schedule, in Nairobi time. That was the demo. 🚀 Got a project? The group chat is open. 👇"
+   }
+  ],
+  "startAt": "2026-12-16T21:01:47.646000+03:00"
+ }
+}
