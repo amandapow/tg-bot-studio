@@ -79,6 +79,7 @@ import { formatNumber } from '../utils/format';
 /** Curated IANA zones offered for bot-level scheduling. */
 const TIMEZONE_OPTIONS = [
   'UTC',
+  'Africa/Nairobi',
   'Europe/Istanbul',
   'Europe/London',
   'Europe/Berlin',
