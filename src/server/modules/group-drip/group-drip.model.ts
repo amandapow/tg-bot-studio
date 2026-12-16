@@ -264,7 +264,7 @@ export class GroupDripModel {
     return this.prisma.groupDripDelivery.findMany({
       where: { campaignId: { in: campaignIds }, status: 'pending' },
       include: { message: { select: { position: true, text: true } } },
-      take: 500,
+      take: 2000,
     });
   }
 

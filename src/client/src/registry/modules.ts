@@ -289,7 +289,7 @@ export const MODULES: ModuleEntry[] = [
     key: 'scheduler',
     name: 'Channel Post Scheduler',
     category: 'Directory & Content',
-    description: 'Timed channel posts with inline buttons and caption watermark.',
+    description: 'Timed channel posts, full message sequences, inline buttons and caption watermark.',
     pageType: 'crud',
     configFields: [
       {

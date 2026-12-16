@@ -39,6 +39,7 @@ const QuickReplyPage = lazy(() => import('./pages/QuickReplyPage'));
 const CrudPage = lazy(() => import('./components/CrudPage'));
 const BroadcastPage = lazy(() => import('./pages/modules/BroadcastPage'));
 const GroupDripPage = lazy(() => import('./pages/modules/GroupDripPage'));
+const SchedulerPage = lazy(() => import('./pages/modules/SchedulerPage'));
 const UsersCrmPage = lazy(() => import('./pages/modules/UsersCrmPage'));
 const SupportPage = lazy(() => import('./pages/modules/SupportPage'));
 const MonetizationPage = lazy(() => import('./pages/modules/MonetizationPage'));
@@ -84,6 +85,12 @@ function ModulePageDispatcher({
 }): React.ReactElement | null {
   const module = useLocalizedModule(moduleKey);
   if (!module) return <LiveModuleFallbackPage botId={botId} moduleKey={moduleKey} />;
+
+  // The Channel Post Scheduler hosts both publishing modes (single post +
+  // message sequences) behind one tabbed hub.
+  if (moduleKey === 'scheduler') {
+    return <SchedulerPage key={botId + moduleKey} botId={botId} module={module} />;
+  }
 
   switch (module.pageType) {
     case 'config':
