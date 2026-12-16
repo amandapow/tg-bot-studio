@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Box,
@@ -30,8 +30,6 @@ import PauseIcon from '@mui/icons-material/Pause';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ReplayIcon from '@mui/icons-material/Replay';
 import StopCircleIcon from '@mui/icons-material/StopCircle';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
 import DataObjectIcon from '@mui/icons-material/DataObject';
 import InsightsIcon from '@mui/icons-material/Insights';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -39,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { apiFetch } from '../../services/api';
 import { useApi } from '../../hooks/useApi';
 import { ConnectionMultiSelect } from '../../components/ConnectionSelect';
+import VisualDripStepsBuilder from '../../components/VisualDripStepsBuilder';
 import type { ModuleEntry } from '../../registry/modules';
 
 /** Campaign history row returned by the group-drip list endpoint. */
@@ -249,24 +248,48 @@ export default function GroupDripPage({
     }
   }
 
-  function updateMessage(index: number, patch: Partial<MessageRow>): void {
-    setFormMessages((rows) => rows.map((row, i) => (i === index ? { ...row, ...patch } : row)));
-  }
+  /** JSON contract shared with VisualDripStepsBuilder: steps mirror formMessages. */
+  const stepsValue = useMemo(
+    () =>
+      JSON.stringify(
+        formMessages.map((row) => ({
+          delayMinutes: Number(row.delayMinutes) || 0,
+          text: row.text,
+          ...(row.mediaUrl.trim() ? { mediaUrl: row.mediaUrl.trim() } : {}),
+        })),
+      ),
+    [formMessages],
+  );
 
-  function moveMessage(index: number, direction: -1 | 1): void {
-    setFormMessages((rows) => {
-      const target = index + direction;
-      if (target < 0 || target >= rows.length) return rows;
-      const next = [...rows];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
+  /** Builder -> form bridge. Invalid intermediate JSON keeps the current rows. */
+  function onStepsChange(jsonValue: string): void {
+    if (!jsonValue.trim()) {
+      setFormMessages([]);
+      return;
+    }
+    try {
+      const parsed = JSON.parse(jsonValue) as unknown;
+      if (!Array.isArray(parsed)) return;
+      setFormMessages(
+        parsed.map((raw) => {
+          const row = (raw ?? {}) as Record<string, unknown>;
+          return {
+            delayMinutes: String(Number(row.delayMinutes ?? 0) || 0),
+            text: String(row.text ?? ''),
+            mediaUrl: row.mediaUrl != null ? String(row.mediaUrl) : '',
+          };
+        }),
+      );
+    } catch {
+      // Ignore until the JSON is valid again.
+    }
   }
 
   async function save(): Promise<void> {
     setFormError(null);
     if (!formName.trim()) return setFormError('Campaign name is required');
     if (!formChats.length) return setFormError('Select at least one target group or channel');
+    if (!formMessages.length) return setFormError('Add at least one message to the sequence');
     for (const [index, row] of formMessages.entries()) {
       const delay = Number(row.delayMinutes);
       if (!Number.isFinite(delay) || delay < 0 || !Number.isInteger(delay)) {
@@ -486,82 +509,29 @@ export default function GroupDripPage({
               </Typography>
             </Divider>
 
-            {formMessages.map((row, index) => (
-              <Stack key={index} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
-                <TextField
-                  label="Delay (min)"
-                  type="number"
-                  value={row.delayMinutes}
-                  onChange={(event) => updateMessage(index, { delayMinutes: event.target.value })}
-                  sx={{ width: 120 }}
-                  slotProps={{ htmlInput: { min: 0, step: 1 } }}
-                />
-                <TextField
-                  label={`Message ${index + 1}`}
-                  value={row.text}
-                  onChange={(event) => updateMessage(index, { text: event.target.value })}
-                  multiline
-                  minRows={2}
-                  fullWidth
-                  helperText={messageTime(row, index)}
-                />
-                <TextField
-                  label="Media URL (optional)"
-                  value={row.mediaUrl}
-                  onChange={(event) => updateMessage(index, { mediaUrl: event.target.value })}
-                  sx={{ width: 200 }}
-                />
-                <Stack>
-                  <Tooltip title="Move up">
-                    <span>
-                      <IconButton size="small" disabled={index === 0} onClick={() => moveMessage(index, -1)}>
-                        <ArrowUpwardIcon fontSize="small" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                  <Tooltip title="Move down">
-                    <span>
-                      <IconButton
-                        size="small"
-                        disabled={index === formMessages.length - 1}
-                        onClick={() => moveMessage(index, 1)}
-                      >
-                        <ArrowDownwardIcon fontSize="small" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                  <Tooltip title="Delete message">
-                    <span>
-                      <IconButton
-                        size="small"
-                        disabled={formMessages.length === 1}
-                        onClick={() => setFormMessages((rows) => rows.filter((_, i) => i !== index))}
-                      >
-                        <DeleteIcon fontSize="small" />
-                      </IconButton>
-                    </span>
-                  </Tooltip>
-                </Stack>
-              </Stack>
-            ))}
+            <VisualDripStepsBuilder
+              label="Message sequence steps"
+              value={stepsValue}
+              onChange={onStepsChange}
+              showMediaUrl
+              mediaUrlLabel="Media URL (optional)"
+              placeholdersHint="Placeholders: {bot_name}, {group_name}, {date}, {time}"
+              helperText="Delays are cumulative minutes from the campaign start."
+              stepMeta={(index, step) =>
+                messageTime(
+                  {
+                    delayMinutes: String(step.delayMinutes),
+                    text: step.text,
+                    mediaUrl: step.mediaUrl ?? '',
+                  },
+                  index,
+                )
+              }
+            />
 
-            <Stack direction="row" spacing={1}>
-              <Button
-                size="small"
-                startIcon={<AddIcon />}
-                onClick={() =>
-                  setFormMessages((rows) => [
-                    ...rows,
-                    { delayMinutes: String((Number(rows[rows.length - 1]?.delayMinutes) || 0) + 30), text: '', mediaUrl: '' },
-                  ])
-                }
-              >
-                Add message
-              </Button>
-              <Button size="small" startIcon={<DataObjectIcon />} onClick={() => setJsonOpen(true)}>
-                Import JSON
-              </Button>
-            </Stack>
+            <Button size="small" startIcon={<DataObjectIcon />} onClick={() => setJsonOpen(true)}>
+              Import JSON
+            </Button>
 
             <Divider>
               <Typography variant="overline">Scheduling</Typography>
@@ -596,8 +566,8 @@ export default function GroupDripPage({
         <DialogTitle>Import message JSON</DialogTitle>
         <DialogContent>
           <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
-            Array of {'{ "delayMinutes": number, "text": string }'} — delays are cumulative from the
-            campaign start.
+            Array of {'{ "delayMinutes": number, "text": string, "mediaUrl"?: string }'} — delays are
+            cumulative from the campaign start.
           </Typography>
           <TextField
             value={jsonText}

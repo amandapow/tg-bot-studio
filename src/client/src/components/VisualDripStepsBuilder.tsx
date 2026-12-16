@@ -22,6 +22,8 @@ import { useTranslation } from 'react-i18next';
 export interface DripStepItem {
   delayMinutes: number;
   text: string;
+  /** Optional media attachment; only used when `showMediaUrl` is enabled. */
+  mediaUrl?: string;
 }
 
 interface VisualDripStepsBuilderProps {
@@ -29,6 +31,13 @@ interface VisualDripStepsBuilderProps {
   onChange: (jsonValue: string) => void;
   label?: string;
   helperText?: string;
+  /** Render a media URL field inside every step card (group campaigns). */
+  showMediaUrl?: boolean;
+  mediaUrlLabel?: string;
+  /** Override the placeholder hint (group campaigns support other variables). */
+  placeholdersHint?: string;
+  /** Optional per-step meta line (e.g. computed wall-clock time), shown beside "Step N". */
+  stepMeta?: (index: number, step: DripStepItem) => string | null;
 }
 
 /**
@@ -39,6 +48,10 @@ export default function VisualDripStepsBuilder({
   onChange,
   label,
   helperText,
+  showMediaUrl = false,
+  mediaUrlLabel,
+  placeholdersHint,
+  stepMeta,
 }: VisualDripStepsBuilderProps): React.ReactElement {
   const { t } = useTranslation();
   const [tab, setTab] = useState<'visual' | 'json'>('visual');
@@ -59,6 +72,9 @@ export default function VisualDripStepsBuilder({
         const items: DripStepItem[] = parsed.map((item: Record<string, unknown>) => ({
           delayMinutes: Number(item.delayMinutes ?? 60),
           text: String(item.text ?? ''),
+          ...(item.mediaUrl != null && String(item.mediaUrl)
+            ? { mediaUrl: String(item.mediaUrl) }
+            : {}),
         }));
         setSteps(items);
         setJsonError(null);
@@ -110,6 +126,9 @@ export default function VisualDripStepsBuilder({
         const items: DripStepItem[] = parsed.map((item: Record<string, unknown>) => ({
           delayMinutes: Number(item.delayMinutes ?? 60),
           text: String(item.text ?? ''),
+          ...(item.mediaUrl != null && String(item.mediaUrl)
+            ? { mediaUrl: String(item.mediaUrl) }
+            : {}),
         }));
         setSteps(items);
         setJsonError(null);
@@ -225,14 +244,21 @@ export default function VisualDripStepsBuilder({
                     mb: 1.5,
                   }}
                 >
-                  <Typography
-                    variant="subtitle2"
-                    sx={{
-                      fontWeight: 700,
-                    }}
-                  >
-                    {t('visual.stepNumber', { n: idx + 1 })}
-                  </Typography>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+                    <Typography
+                      variant="subtitle2"
+                      sx={{
+                        fontWeight: 700,
+                      }}
+                    >
+                      {t('visual.stepNumber', { n: idx + 1 })}
+                    </Typography>
+                    {stepMeta && (
+                      <Typography variant="caption" color="text.secondary">
+                        {stepMeta(idx, step) ?? ''}
+                      </Typography>
+                    )}
+                  </Stack>
                   <Tooltip title={t('actions.delete')}>
                     <IconButton
                       size="small"
@@ -293,8 +319,19 @@ export default function VisualDripStepsBuilder({
                     fullWidth
                     value={step.text}
                     onChange={(e) => updateField(idx, 'text', e.target.value)}
-                    helperText={t('visual.placeholdersHint')}
+                    helperText={placeholdersHint ?? t('visual.placeholdersHint')}
                   />
+
+                  {showMediaUrl && (
+                    <TextField
+                      label={mediaUrlLabel ?? 'Media URL (optional)'}
+                      size="small"
+                      fullWidth
+                      value={step.mediaUrl ?? ''}
+                      onChange={(e) => updateField(idx, 'mediaUrl', e.target.value)}
+                      helperText="Optional image/video URL sent with this step."
+                    />
+                  )}
                 </Stack>
               </Paper>
             </React.Fragment>
