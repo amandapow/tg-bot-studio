@@ -12,6 +12,10 @@ import {
   DialogTitle,
   Divider,
   IconButton,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   Stack,
   Switch,
   Table,
@@ -32,6 +36,7 @@ import ReplayIcon from '@mui/icons-material/Replay';
 import StopCircleIcon from '@mui/icons-material/StopCircle';
 import DataObjectIcon from '@mui/icons-material/DataObject';
 import InsightsIcon from '@mui/icons-material/Insights';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useTranslation } from 'react-i18next';
 import { apiFetch } from '../../services/api';
@@ -179,6 +184,10 @@ export default function GroupDripPage({
 
   // ── Progress state ───────────────────────────────────────────────────────
   const [progressId, setProgressId] = useState<string | null>(null);
+  /** Open row-actions menu (kebab) state: anchor element + campaign row. */
+  const [menuAnchor, setMenuAnchor] = useState<{ el: HTMLElement; row: CampaignRow } | null>(null);
+  /** Editing an active campaign pauses it first; save() resumes it when this is true. */
+  const [resumeAfterSave, setResumeAfterSave] = useState(false);
   const progress = useApi<ProgressPayload>(
     progressId ? `${base}/${progressId}/progress` : null,
     [progressId],
@@ -222,6 +231,10 @@ export default function GroupDripPage({
 
   async function openEdit(row: CampaignRow): Promise<void> {
     setNowAnchorMs(Date.now());
+    // The backend only accepts message edits while the campaign is paused:
+    // pause an active campaign first, then resume it after saving.
+    setResumeAfterSave(row.status === 'active');
+    if (row.status === 'active') await act(row.id, 'pause');
     const detail = await apiFetch<{
       name: string;
       messages: Array<{ delayMinutes: number; text: string; mediaUrl: string | null }>;
@@ -336,8 +349,13 @@ export default function GroupDripPage({
     }
     setSaving(true);
     try {
-      if (editingId) await apiFetch(`${base}/${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
-      else await apiFetch(base, { method: 'POST', body: JSON.stringify(payload) });
+      if (editingId) {
+        await apiFetch(`${base}/${editingId}`, { method: 'PATCH', body: JSON.stringify(payload) });
+        if (resumeAfterSave) await act(editingId, 'resume');
+      } else {
+        await apiFetch(base, { method: 'POST', body: JSON.stringify(payload) });
+      }
+      setResumeAfterSave(false);
       setEditorOpen(false);
       list.reload();
     } catch (error) {
@@ -389,21 +407,20 @@ export default function GroupDripPage({
                 <TableCell align="right">Delivered</TableCell>
                 <TableCell align="right">Failed</TableCell>
                 <TableCell>Next message</TableCell>
-                <TableCell>Start date</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {list.loading && (
                 <TableRow>
-                  <TableCell colSpan={8}>
+                  <TableCell colSpan={7}>
                     <Typography color="text.secondary">Loading campaigns…</Typography>
                   </TableCell>
                 </TableRow>
               )}
               {!list.loading && !list.data?.length && (
                 <TableRow>
-                  <TableCell colSpan={8}>
+                  <TableCell colSpan={7}>
                     <Typography color="text.secondary">
                       No campaigns yet — create one to publish a message sequence to your groups.
                     </Typography>
@@ -448,57 +465,16 @@ export default function GroupDripPage({
                       </Typography>
                     )}
                   </TableCell>
-                  <TableCell>
-                    {row.startAt ? new Date(row.startAt).toLocaleString() : <span>—</span>}
-                  </TableCell>
                   <TableCell align="right">
-                    <Stack direction="row" spacing={0.5} sx={{ justifyContent: 'flex-end' }}>
-                      {row.status === 'draft' && (
-                        <Tooltip title="Start">
-                          <IconButton size="small" onClick={() => void act(row.id, 'start')}>
-                            <PlayArrowIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                      {row.status === 'active' && (
-                        <Tooltip title="Pause">
-                          <IconButton size="small" onClick={() => void act(row.id, 'pause')}>
-                            <PauseIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                      {row.status === 'paused' && (
-                        <Tooltip title="Resume">
-                          <IconButton size="small" onClick={() => void act(row.id, 'resume')}>
-                            <ReplayIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                      {(row.status === 'active' || row.status === 'paused') && (
-                        <Tooltip title="Cancel">
-                          <IconButton size="small" onClick={() => void act(row.id, 'cancel')}>
-                            <StopCircleIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                      <Tooltip title="Progress">
-                        <IconButton size="small" onClick={() => setProgressId(row.id)}>
-                          <InsightsIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                      {(row.status === 'draft' || row.status === 'cancelled') && (
-                        <Tooltip title="Edit">
-                          <IconButton size="small" onClick={() => void openEdit(row)}>
-                            <EditIcon fontSize="small" />
-                          </IconButton>
-                        </Tooltip>
-                      )}
-                      <Tooltip title="Delete">
-                        <IconButton size="small" onClick={() => void remove(row)}>
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    </Stack>
+                    <Tooltip title="Campaign actions">
+                      <IconButton
+                        size="small"
+                        aria-label={`Actions for ${row.name}`}
+                        onClick={(event) => setMenuAnchor({ el: event.currentTarget, row })}
+                      >
+                        <MoreVertIcon fontSize="small" />
+                      </IconButton>
+                    </Tooltip>
                   </TableCell>
                 </TableRow>
               ))}
@@ -506,6 +482,112 @@ export default function GroupDripPage({
           </Table>
         </CardContent>
       </Card>
+
+      {/* ── Row actions menu (kebab) ─────────────────────────────────────── */}
+      <Menu
+        anchorEl={menuAnchor?.el ?? null}
+        open={Boolean(menuAnchor)}
+        onClose={() => setMenuAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'right' }}
+      >
+        {menuAnchor && (
+          <>
+            <MenuItem
+              onClick={() => {
+                const row = menuAnchor.row;
+                setMenuAnchor(null);
+                void openEdit(row);
+              }}
+            >
+              <ListItemIcon>
+                <EditIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Edit campaign</ListItemText>
+            </MenuItem>
+            {menuAnchor.row.status === 'draft' && (
+              <MenuItem
+                onClick={() => {
+                  const row = menuAnchor.row;
+                  setMenuAnchor(null);
+                  void act(row.id, 'start');
+                }}
+              >
+                <ListItemIcon>
+                  <PlayArrowIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>Start</ListItemText>
+              </MenuItem>
+            )}
+            {menuAnchor.row.status === 'active' && (
+              <MenuItem
+                onClick={() => {
+                  const row = menuAnchor.row;
+                  setMenuAnchor(null);
+                  void act(row.id, 'pause');
+                }}
+              >
+                <ListItemIcon>
+                  <PauseIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>Pause</ListItemText>
+              </MenuItem>
+            )}
+            {menuAnchor.row.status === 'paused' && (
+              <MenuItem
+                onClick={() => {
+                  const row = menuAnchor.row;
+                  setMenuAnchor(null);
+                  void act(row.id, 'resume');
+                }}
+              >
+                <ListItemIcon>
+                  <ReplayIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>Resume</ListItemText>
+              </MenuItem>
+            )}
+            {(menuAnchor.row.status === 'active' || menuAnchor.row.status === 'paused') && (
+              <MenuItem
+                onClick={() => {
+                  const row = menuAnchor.row;
+                  setMenuAnchor(null);
+                  void act(row.id, 'cancel');
+                }}
+              >
+                <ListItemIcon>
+                  <StopCircleIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>Cancel</ListItemText>
+              </MenuItem>
+            )}
+            <MenuItem
+              onClick={() => {
+                setProgressId(menuAnchor.row.id);
+                setMenuAnchor(null);
+              }}
+            >
+              <ListItemIcon>
+                <InsightsIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>View progress</ListItemText>
+            </MenuItem>
+            <Divider />
+            <MenuItem
+              onClick={() => {
+                const row = menuAnchor.row;
+                setMenuAnchor(null);
+                void remove(row);
+              }}
+            >
+              <ListItemIcon>
+                <DeleteIcon fontSize="small" />
+              </ListItemIcon>
+              <ListItemText>Delete campaign</ListItemText>
+            </MenuItem>
+          </>
+        )}
+      </Menu>
 
       {/* ── Campaign editor ─────────────────────────────────────────────── */}
       <Dialog open={editorOpen} onClose={() => setEditorOpen(false)} maxWidth="md" fullWidth>
