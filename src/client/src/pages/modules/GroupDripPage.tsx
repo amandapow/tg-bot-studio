@@ -69,6 +69,30 @@ interface MessageRow {
   mediaUrl: string;
 }
 
+/**
+ * Default 3-step example preloaded in a new campaign dialog.
+ * Copy the JSON tab into ChatGPT to draft a longer timeline, paste it back,
+ * then tweak the text. Delays are cumulative minutes from campaign start
+ * (0 = now, 1440 = +1 day, 2880 = +2 days ...).
+ */
+const EXAMPLE_MESSAGES: MessageRow[] = [
+  {
+    delayMinutes: '0',
+    text: '👋 Hey {group_name}! Welcome — day 1 of 3. Posted {date} at {time}.\n\nHere is what this group gets: daily tips + early access to offers.',
+    mediaUrl: '',
+  },
+  {
+    delayMinutes: '1440',
+    text: '📌 Day 2 — quick tip from {bot_name}. React with 🔥 if you want more of this!',
+    mediaUrl: '',
+  },
+  {
+    delayMinutes: '2880',
+    text: '🎁 Day 3 — bonus day! Next week something bigger ships. Stay tuned 👀',
+    mediaUrl: 'https://telegram.org/img/t_logo.png',
+  },
+];
+
 /** Per-chat delivery cell inside the progress matrix. */
 interface ProgressCell {
   chatId: string;
@@ -189,7 +213,7 @@ export default function GroupDripPage({
     setEditingId(null);
     setFormName('');
     setFormChats([]);
-    setFormMessages([{ delayMinutes: '0', text: '', mediaUrl: '' }]);
+    setFormMessages(EXAMPLE_MESSAGES.map((row) => ({ ...row })));
     setStartNow(true);
     setStartAt('');
     setFormError(null);
@@ -516,7 +540,7 @@ export default function GroupDripPage({
               showMediaUrl
               mediaUrlLabel="Media URL (optional)"
               placeholdersHint="Placeholders: {bot_name}, {group_name}, {date}, {time}"
-              helperText="Delays are cumulative minutes from the campaign start."
+              helperText="Delays are cumulative minutes from the campaign start. Copy this JSON into ChatGPT to draft a longer timeline, then paste it back."
               stepMeta={(index, step) =>
                 messageTime(
                   {
