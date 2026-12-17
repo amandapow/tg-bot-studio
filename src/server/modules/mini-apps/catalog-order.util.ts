@@ -23,6 +23,12 @@ export interface VerifiedCartItem {
   currency?: string;
   available?: boolean;
   description?: string;
+  /** Telegram file id for instant document delivery (auto fulfilment). */
+  fileId?: string;
+  /** Hosted link delivered when no file is attached. */
+  fileUrl?: string;
+  /** Access instructions sent with the delivery. */
+  deliveryText?: string;
 }
 
 /** Catalog product shape accepted by the re-pricer. */
@@ -37,6 +43,9 @@ interface CatalogProduct {
   currency?: string;
   available?: boolean;
   description?: string;
+  fileId?: string;
+  fileUrl?: string;
+  deliveryText?: string;
 }
 
 /**
@@ -94,6 +103,9 @@ export function verifyCatalogOrder(
     if (typeof product.currency === 'string') verified.currency = product.currency;
     if (typeof product.available === 'boolean') verified.available = product.available;
     if (typeof product.description === 'string') verified.description = product.description;
+    if (typeof product.fileId === 'string') verified.fileId = product.fileId;
+    if (typeof product.fileUrl === 'string') verified.fileUrl = product.fileUrl;
+    if (typeof product.deliveryText === 'string') verified.deliveryText = product.deliveryText;
     verifiedItems.push(verified);
   }
 

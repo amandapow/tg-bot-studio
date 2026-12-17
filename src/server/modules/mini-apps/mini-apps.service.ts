@@ -644,6 +644,91 @@ export class MiniAppsService {
       total: order.totalAmount,
       currency: order.currency,
     });
+    // Instant fulfilment: auto items with a stored file/link are delivered
+    // right away and the order flips to `delivered`. A delivery failure keeps
+    // the paid status — the payment is never lost.
+    await this.deliverPaidOrder(order).catch(() => undefined);
+  }
+
+  /**
+   * Delivers auto-fulfilment items (stored Telegram files or hosted links)
+   * plus a receipt to the buyer, then marks the order `delivered`. Items with
+   * `fulfillment: 'inquiry'` and orders without deliverable items are left
+   * alone so admin/vendor flows keep working.
+   * @param {object} order - Paid order row.
+   * @param {string} order.id - Order identifier.
+   * @param {string} order.botId - Owning bot.
+   * @param {bigint} order.telegramId - Buyer.
+   * @param {string | null} order.itemsJson - Verified cart items.
+   */
+  private async deliverPaidOrder(order: {
+    id: string;
+    botId: string;
+    telegramId: bigint;
+    itemsJson: string | null;
+  }): Promise<void> {
+    let items: VerifiedCartItem[];
+    try {
+      const parsed: unknown = JSON.parse(order.itemsJson ?? '[]');
+      items = Array.isArray(parsed) ? (parsed as VerifiedCartItem[]) : [];
+    } catch {
+      return;
+    }
+    const deliverable = items.filter(
+      (item) => item.fulfillment !== 'inquiry' && (item.fileId || item.fileUrl),
+    );
+    const notes = items
+      .filter((item) => item.fulfillment !== 'inquiry')
+      .map((item) => item.deliveryText)
+      .filter((text): text is string => typeof text === 'string' && text.length > 0);
+    if (deliverable.length === 0 && notes.length === 0) return;
+
+    const bot = this.pool.getBot(order.botId);
+    if (!bot) return;
+    const chatId = Number(order.telegramId);
+    let delivered = false;
+    for (const item of deliverable) {
+      try {
+        if (item.fileId) {
+          await bot.api.sendDocument(chatId, item.fileId, {
+            caption: `📦 ${item.title}`,
+          });
+        } else if (item.fileUrl) {
+          await bot.api.sendMessage(
+            chatId,
+            `📦 <b>${escapeHtml(item.title)}</b>\n${item.fileUrl}`,
+            { parse_mode: 'HTML', link_preview_options: { is_disabled: true } },
+          );
+        }
+        delivered = true;
+      } catch (error) {
+        this.logger.warn(
+          `Delivery failed for order ${order.id} item ${item.id}: ${String(error)}`,
+        );
+      }
+    }
+    const lines = [
+      '🧾 <b>Order receipt</b>',
+      '',
+      ...items.map(
+        (item) =>
+          `• ${escapeHtml(item.title)} — ${item.quantity} × ${item.price} ${item.currency ?? 'XTR'}`,
+      ),
+      '',
+      ...notes,
+      '',
+      'Thanks for buying with Jack Marketer Bot. 💼',
+    ];
+    try {
+      await bot.api.sendMessage(chatId, lines.join('\n'), { parse_mode: 'HTML' });
+    } catch (error) {
+      this.logger.warn(
+        `Receipt send failed for order ${order.id}: ${String(error)}`,
+      );
+    }
+    if (deliverable.length > 0 && delivered) {
+      await this.miniAppModel.updateOrderStatus(order.id, 'delivered');
+    }
   }
 
   /**
@@ -740,6 +825,7 @@ export class MiniAppsService {
         `fulfillment: ${fulfillment}`,
       ];
       if (p.available === false) bits.push('OUT OF STOCK');
+      if (p.fileId || p.fileUrl) bits.push('delivery: instant (file/link)');
       lines.push(`- ${bits.join(' · ')}`);
       const description = typeof p.description === 'string' ? p.description.trim() : '';
       if (description) lines.push(`  ${description}`);

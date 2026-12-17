@@ -8,6 +8,19 @@ const catalog = JSON.stringify({
   ],
 });
 
+const deliveryCatalog = JSON.stringify({
+  products: [
+    {
+      id: 'd1',
+      title: 'Guide',
+      price: 5,
+      fulfillment: 'auto',
+      fileId: 'file-abc',
+      deliveryText: 'Instant download.',
+    },
+  ],
+});
+
 describe('Stars cart re-pricing (server-authoritative)', () => {
   it('re-prices every line from the stored catalog, ignoring client totals', () => {
     const { verifiedItems, total } = verifyCatalogOrder(catalog, [
@@ -55,5 +68,12 @@ describe('Stars cart re-pricing (server-authoritative)', () => {
     expect(() => verifyCatalogOrder('{corrupt', [{ id: 'p1', quantity: 1 }])).toThrow(
       'ORDER_NO_PRODUCTS',
     );
+  });
+
+  it('carries delivery payload fields through for instant fulfilment', () => {
+    const { verifiedItems } = verifyCatalogOrder(deliveryCatalog, [{ id: 'd1', quantity: 1 }]);
+    expect(verifiedItems[0].fileId).toBe('file-abc');
+    expect(verifiedItems[0].deliveryText).toBe('Instant download.');
+    expect(verifiedItems[0].fulfillment).toBe('auto');
   });
 });
