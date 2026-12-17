@@ -227,6 +227,7 @@
     "typeChannel": "Kanal",
     "typeGroup": "Grup",
     "typeSupergroup": "Süper Grup",
+    "typePrivate": "Özel sohbet",
     "typeHelp": "Destek Masası, forum özellikli süper gruplarla çalışır",
     "chatId": "Sohbet Kimliği",
     "chatIdPlaceholder": "-1001234567890 veya @kullaniciadi",

@@ -227,6 +227,7 @@
     "typeChannel": "Канал",
     "typeGroup": "Группа",
     "typeSupergroup": "Супергруппа",
+    "typePrivate": "Личный чат",
     "typeHelp": "Супергруппы с форумами питают поддержку",
     "chatId": "ID чата",
     "chatIdPlaceholder": "-1001234567890 или @username",

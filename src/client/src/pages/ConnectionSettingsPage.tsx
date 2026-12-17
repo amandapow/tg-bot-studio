@@ -253,6 +253,7 @@ export default function ConnectionSettingsPage(): React.ReactElement {
               <MenuItem value="channel">{t('connections.typeChannel')}</MenuItem>
               <MenuItem value="group">{t('connections.typeGroup')}</MenuItem>
               <MenuItem value="supergroup">{t('connections.typeSupergroup')}</MenuItem>
+              <MenuItem value="private">{t('connections.typePrivate')}</MenuItem>
             </TextField>
             <TextField
               label={t('connections.chatId')}

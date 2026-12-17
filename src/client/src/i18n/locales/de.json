@@ -227,6 +227,7 @@
     "typeChannel": "Kanal",
     "typeGroup": "Gruppe",
     "typeSupergroup": "Superguppe",
+    "typePrivate": "Privater Chat",
     "typeHelp": "Forum-fähige Supergruppen ermöglichen den Support-Desk",
     "chatId": "Chat-ID",
     "chatIdPlaceholder": "-1001234567890 oder @benutzername",
